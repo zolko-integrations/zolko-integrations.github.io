@@ -17,7 +17,12 @@
 <meta property="og:url" content="https://www.zolkointegrations.com/tarjeta/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://www.zolkointegrations.com/tarjeta/">
+<script>/* Navidad: solo del 1 de diciembre al 6 de enero (para verla otro día: ?navidad=1) */
+(function () { var d = new Date(), m = d.getMonth(), n = d.getDate(), q = location.search, on = m === 11 || (m === 0 && n <= 6);
+  if (/[?&]navidad=1/.test(q)) on = true; if (/[?&]navidad=0/.test(q)) on = false;
+  if (on) document.documentElement.classList.add("navidad"); })();</script>
 <link rel="icon" href="../assets/zolko-anillo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/navidad/navidad.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -123,5 +128,6 @@ document.getElementById("guardar").addEventListener("click", function () {
   document.getElementById("aviso").textContent = "Abre el archivo para guardar el contacto en tu celular.";
 });
 </script>
+<script src="../assets/navidad/navidad.js" defer></script>
 </body>
 </html>

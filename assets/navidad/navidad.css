@@ -1,0 +1,29 @@
+/* Navidad en ZOLKO (solo con html.navidad: del 1 de diciembre al 6 de enero) */
+html.navidad .nieve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+html.navidad.con-intro .nieve { z-index: 201; }
+
+/* foquitos colgando de la barra de arriba */
+html.navidad .header__in { position: relative; }
+.foquitos { position: absolute; left: 28px; right: 28px; bottom: -7px; height: 14px; display: flex; justify-content: space-between; pointer-events: none; }
+.foquitos::before { content: ""; position: absolute; left: -8px; right: -8px; top: 2px; height: 1px; border-radius: 1px; background: rgba(244, 244, 247, .22); }
+.foquitos i { --c: #f5c451; position: relative; width: 6px; height: 9px; margin-top: 3px; border-radius: 50% 50% 45% 45%; background: var(--c);
+  box-shadow: 0 0 6px var(--c), 0 0 14px var(--c); animation: zk-foco 1.6s ease-in-out infinite alternate; }
+.foquitos i.violeta { --c: #a993ff; } .foquitos i.verde { --c: #25d366; } .foquitos i.blanco { --c: #f4f4f7; }
+@keyframes zk-foco { from { opacity: .3; } to { opacity: 1; } }
+
+/* estrella encendida en la azotea */
+.estrella-navidad { display: block; width: 46px; height: 46px; margin: 0 0 10px; filter: drop-shadow(0 0 10px rgba(245, 196, 81, .95)) drop-shadow(0 0 26px rgba(245, 196, 81, .5)); animation: zk-estrella 2.6s ease-in-out infinite; }
+.estrella-navidad svg { width: 100%; height: 100%; fill: #f5c451; }
+@keyframes zk-estrella { 0%, 100% { transform: scale(1) rotate(0); opacity: .9; } 50% { transform: scale(1.12) rotate(8deg); opacity: 1; } }
+
+/* mensaje navideño en la llegada */
+.navidad-msj { display: inline-flex; align-items: flex-start; gap: 8px; max-width: 100%; margin: -14px 0 24px; padding: 9px 16px; border-radius: 16px; border: 1px solid rgba(245, 196, 81, .5);
+  background: rgba(245, 196, 81, .1); color: #f7e3a8; font-size: .94rem; line-height: 1.35; }
+.navidad-msj b { color: #fff; font-weight: 600; }
+.navidad-msj .ico { color: #f5c451; flex: none; }
+
+/* tarjeta digital: "Felices fiestas" */
+.liston-navidad { display: inline-block; margin: 0 0 8px; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(245, 196, 81, .55); background: rgba(245, 196, 81, .12);
+  color: #f7e3a8; font: 600 .72rem/1 "Hanken Grotesk", Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) { .foquitos i, .estrella-navidad { animation: none; } }
