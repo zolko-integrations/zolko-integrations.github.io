@@ -9,35 +9,23 @@
 
   function listo(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
 
-  /* ---------- Nieve ---------- */
+  /* ---------- Nieve ----------
+     Copos sueltos que mueve la tarjeta gráfica (solo transform): no se redibuja la pantalla en cada cuadro,
+     así el celular no se traba. Cada copo cae (i) y se mece de lado (b). */
   function nieve() {
     if (quieto) return;
-    var c = document.createElement("canvas"); c.className = "nieve"; c.setAttribute("aria-hidden", "true");
+    var c = document.createElement("div"); c.className = "nieve"; c.setAttribute("aria-hidden", "true");
+    var n = innerWidth < 700 ? 26 : 48;
+    for (var k = 0; k < n; k++) {
+      var r = Math.random(), cae = 9 + (1 - r) * 11, lado = 3 + Math.random() * 3, t = (1.8 + r * 3.4).toFixed(1) + "px";
+      var i = document.createElement("i"), b = document.createElement("b");
+      i.style.left = (Math.random() * 100).toFixed(2) + "%"; i.style.opacity = (.3 + r * .55).toFixed(2);
+      i.style.animationDuration = cae.toFixed(1) + "s"; i.style.animationDelay = "-" + (Math.random() * cae).toFixed(1) + "s";
+      b.style.width = t; b.style.height = t;
+      b.style.animationDuration = lado.toFixed(1) + "s"; b.style.animationDelay = "-" + (Math.random() * lado).toFixed(1) + "s";
+      i.appendChild(b); c.appendChild(i);
+    }
     document.body.appendChild(c);
-    var x = c.getContext("2d"), W, H, R, copos = [], corre = true;
-    function medida() {
-      R = Math.min(window.devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
-      c.width = Math.round(W * R); c.height = Math.round(H * R); x.setTransform(R, 0, 0, R, 0, 0);
-      var n = Math.round(Math.min(150, Math.max(45, W * H / 9000)));
-      while (copos.length < n) copos.push(nuevo(true)); copos.length = n;
-    }
-    function nuevo(cualquierAltura) {
-      var r = Math.random();
-      return { x: Math.random() * W, y: cualquierAltura ? Math.random() * H : -10, r: .8 + r * 2.4, v: .25 + r * .9, o: .25 + r * .55, f: Math.random() * 6.28, a: .3 + Math.random() * .7 };
-    }
-    function paso() {
-      if (!corre) return;
-      x.clearRect(0, 0, W, H);
-      for (var i = 0; i < copos.length; i++) {
-        var p = copos[i]; p.y += p.v; p.f += .012; p.x += Math.sin(p.f) * p.a * .5;
-        if (p.y > H + 6 || p.x < -10 || p.x > W + 10) copos[i] = p = nuevo(false);
-        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.2832); x.fillStyle = "rgba(244,244,247," + p.o + ")"; x.fill();
-      }
-      requestAnimationFrame(paso);
-    }
-    medida(); addEventListener("resize", medida);
-    document.addEventListener("visibilitychange", function () { corre = !document.hidden; if (corre) requestAnimationFrame(paso); });
-    requestAnimationFrame(paso);
   }
 
   /* ---------- Foquitos en la barra de arriba ---------- */

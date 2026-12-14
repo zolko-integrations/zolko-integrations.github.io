@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function () { var v = null; try { v = sessionStorage.getItem("zk-intro"); } catch (e) {} if (!v && !location.hash) document.documentElement.classList.add("con-intro"); })();</script>
 <script>/* Navidad: solo del 1 de diciembre al 6 de enero (para verla otro día: ?navidad=1) */
 (function () { var d = new Date(), m = d.getMonth(), n = d.getDate(), q = location.search, on = m === 11 || (m === 0 && n <= 6);
@@ -638,6 +640,13 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .aparece, .m { opacity: 1 !important; transform: none !important; }
 }
+/* Fluidez: lo que está en otros pisos se queda quieto (no gasta batería ni traba el celular) */
+.escena:not(.activa) *, .escena:not(.activa) *::before, .escena:not(.activa) *::after { animation-play-state: paused !important; }
+@media (max-width: 899px) {
+  /* en celular las tarjetas grandes usan fondo sólido en vez de desenfoque: se ven igual y bajar es mucho más suave */
+  .chat, .visual, .datos li, .marquesina { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .chat { background: rgba(10, 9, 18, .92); } .visual { background: rgba(10, 9, 18, .93); } .datos li { background: rgba(13, 10, 28, .9); } .marquesina { background: rgba(5, 5, 5, .78); }
+}
 </style>
 </head>
 <body>
@@ -1122,20 +1131,31 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
     });
   }
   // La demo solo se carga en el piso que estás viendo (y se descarga al alejarte): la torre sigue ligera
+  // La demo del piso se carga cuando dejas de bajar un momento (no a media bajada) y se apaga al cambiar de piso:
+  // así nunca hay demos corriendo a escondidas ni cargando mientras el dedo se mueve.
+  var cargaT = null;
+  function cargarDemos(sec) {
+    if (sec !== actual) return;
+    listaEquipos.forEach(function (eq) {
+      if (eq.closest(".escena") !== sec) return;
+      [].slice.call(eq.querySelectorAll(".equipo__pantalla[data-demo]")).forEach(function (pan) {
+        if (pan.querySelector("iframe")) return;
+        var f = document.createElement("iframe"); f.title = "Vista previa: " + pan.dataset.nombre; f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
+        f.addEventListener("load", function () { f.classList.add("lista"); });
+        f.name = "zk-auto"; f.src = pan.dataset.demo + "?embed=1&auto=1"; pan.appendChild(f);
+      });
+      medirEquipo(eq);
+    });
+  }
+  function programaDemos() { clearTimeout(cargaT); cargaT = setTimeout(function () { if (actual) cargarDemos(actual); }, 350); }
   function equipos(sec) {
     var i = escenas.indexOf(sec);
     listaEquipos.forEach(function (eq) {
       var d = Math.abs(escenas.indexOf(eq.closest(".escena")) - i);
-      [].slice.call(eq.querySelectorAll(".equipo__pantalla[data-demo]")).forEach(function (pan) {
-        var f = pan.querySelector("iframe");
-        if (d === 0 && !f) {
-          f = document.createElement("iframe"); f.title = "Vista previa: " + pan.dataset.nombre; f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
-          f.addEventListener("load", function () { f.classList.add("lista"); });
-          f.name = "zk-auto"; f.src = pan.dataset.demo + "?embed=1&auto=1"; pan.appendChild(f);
-        } else if (d > 1 && f) f.remove();
-      });
-      if (d === 0) medirEquipo(eq);
+      if (d > 0) [].slice.call(eq.querySelectorAll(".equipo__pantalla iframe")).forEach(function (f) { f.remove(); });
+      else medirEquipo(eq);
     });
+    programaDemos();
     // el reel del piso 2 solo se reproduce mientras estás en ese piso
     clearInterval(reelT);
     var reel = sec.querySelector("[data-reel]");
@@ -1275,12 +1295,17 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
     })(i);
   }
   // La escena activa es la que ocupa el centro de la pantalla
+  // Primero se mide todo y después se cambia (así el celular no recalcula la página dos veces por cuadro).
+  // La mascota se reacomoda cuando dejas de bajar, no en cada cuadro: bajar se siente fluido.
+  var sigueT = null;
+  function sigue() { if (actual) ponerMascota(actual.id, actual.dataset.pose); }
   function revisar() {
-    var mitad = innerHeight * .5, mejor = escenas[0];
+    var mitad = innerHeight * .5, mejor = escenas[0], max = document.documentElement.scrollHeight - innerHeight;
     escenas.forEach(function (s) { var r = s.getBoundingClientRect(); if (r.top <= mitad && r.bottom > mitad) mejor = s; });
+    var prog = max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0;
     activar(mejor);
-    if (actual) ponerMascota(actual.id, actual.dataset.pose);   // la sigue con calma mientras bajas
-    var max = document.documentElement.scrollHeight - innerHeight, prog = max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0;
+    clearTimeout(sigueT); sigueT = setTimeout(sigue, 140);
+    programaDemos();
     document.getElementById("avance").style.transform = "scaleX(" + prog + ")";
     riel.style.setProperty("--lleno", (prog * 100).toFixed(2) + "%");   // la barrita se llena poco a poco con el recorrido
     rielMarcas.forEach(function (m) { m.classList.toggle("ok", m._pos <= prog * 100 + .4); });
