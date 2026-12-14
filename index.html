@@ -162,6 +162,9 @@ h2 { font-size: clamp(2.3rem, 5.4vw, 4.6rem); line-height: .98; }
 h1 em, h2 em { font-style: italic; color: var(--violeta-luz); }
 .frase { margin: 22px 0 30px; font-size: clamp(1.06rem, 1.6vw, 1.28rem); line-height: 1.55; color: var(--lavanda); max-width: 30em; }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.firma { margin: 34px 0 0; font-size: .78rem; letter-spacing: .14em; color: rgba(255,255,255,.55); }
+.firma a { display: inline-block; margin-top: 4px; padding: 6px 12px; border-radius: 8px; color: rgba(255,255,255,.7); text-decoration: none; letter-spacing: .06em; font-size: .85rem; }
+.firma a:hover, .firma a:focus-visible { color: #fff; background: rgba(255,255,255,.1); }
 .bajar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--lavanda); text-decoration: none; font-weight: 600; }
 .bajar span { display: inline-block; animation: baja 2.4s var(--suave) infinite; }
 @keyframes baja { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
@@ -1035,6 +1038,7 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
       <h2 id="t-cierre" class="aparece">¿Subimos <em>tu negocio?</em></h2>
       <p class="frase aparece">La inversión la vemos juntos en tu diagnóstico. Con la radiografía de tu negocio calculamos el retorno de inversión que puedes esperar. Mándale a Ricardo la palabra DIAGNÓSTICO.</p>
       <div class="acciones aparece"><a class="btn btn--verde" data-apunta href="https://wa.me/523343230958?text=DIAGN%C3%93STICO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>Escribir DIAGNÓSTICO</a></div>
+      <p class="firma aparece">ZOLKO INTEGRATIONS<br><a href="https://checadorzolko.com/acceso/">Acceso</a></p>
     </div></div>
   </section>
 </main>
