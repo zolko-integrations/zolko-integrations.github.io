@@ -11,8 +11,7 @@
   if (/[?&]navidad=1/.test(q)) on = true; if (/[?&]navidad=0/.test(q)) on = false;
   if (on) document.documentElement.classList.add("navidad"); })();
 window.ZK_GORRO = { saluda: 12.111, arriba: 6.213, piensa: 16.116, senala: 0.556, celebra: 0, salta: 4.444, abajo: 13.709 };  /* cuánto sobresale el gorro (% del ancho) */</script>
-<link rel="preload" as="image" href="assets/v6/mascota/saluda-900.webp">
-<link rel="preload" as="image" href="assets/v6/mascota/salta-900.webp">
+<script>(function(){var l=document.createElement("link");l.rel="preload";l.as="image";l.href=document.documentElement.classList.contains("navidad")?"assets/navidad/saluda-gorro.webp":"assets/v6/mascota/saluda-900.webp";l.setAttribute("fetchpriority","high");document.head.appendChild(l);})();</script>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.zolkointegrations.com/">
 <title>ZOLKO INTEGRATIONS · Primero entendemos. Después integramos.</title>
@@ -658,10 +657,27 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
   <div class="intro__escena" aria-hidden="true">
     <div class="intro__portal"><div class="intro__luz"></div><div class="intro__aro3"></div><div class="intro__aro" id="introAro"></div><div class="intro__aro2"></div></div>
     <div class="intro__sombra"></div>
-    <div class="intro__mascota"><img class="i-saluda" src="assets/v6/mascota/saluda-900.webp" alt="" width="900" height="853"><img class="i-salta" src="assets/v6/mascota/salta-900.webp" alt="" width="900" height="736"></div>
+    <div class="intro__mascota"><img class="i-saluda" alt="" width="900" height="853" fetchpriority="high"><img class="i-salta" alt="" width="900" height="736" fetchpriority="low"></div>
   </div>
   <div class="intro__pie"><img src="assets/zolko-logo.svg" alt="ZOLKO INTEGRATIONS" width="150" height="50"><div class="intro__barra"><i id="introBarra"></i></div></div>
 </div>
+<script>
+/* Carga diferida: los fondos y poses que aún no se ven se piden cuando termina lo importante (así la primera pantalla sale antes). */
+(function () {
+  function activa(el) {
+    var d = el.getAttribute("data-srcset"); if (d) { el.setAttribute("srcset", d); el.removeAttribute("data-srcset"); }
+    var s = el.getAttribute("data-src"); if (s) { el.setAttribute("src", s); el.removeAttribute("data-src"); }
+  }
+  function cargaTodo() {
+    [].slice.call(document.querySelectorAll("[data-srcset],[data-src]")).forEach(activa);
+  }
+  window.zkCargaDiferida = cargaTodo;
+  function arranca() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(cargaTodo, { timeout: 1500 }); }
+  if (document.readyState === "complete") arranca(); else window.addEventListener("load", arranca);
+  setTimeout(cargaTodo, 8000);   // red de seguridad
+  addEventListener("scroll", function once() { removeEventListener("scroll", once); cargaTodo(); }, { passive: true });
+})();
+</script>
 <script>
 /* Intro: el portal se llena mientras cargan los 7 fondos de la torre, la mascota y las letras (máximo 5 s). Luego la mascota salta y se abre el portal. */
 (function () {
@@ -670,10 +686,9 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
   try { sessionStorage.setItem("zk-intro", "1"); } catch (e) {}
   var t0 = Date.now(), MIN = 1900, MAX = 5000, barra = document.getElementById("introBarra");
   var saluda = intro.querySelector(".i-saluda"), salta = intro.querySelector(".i-salta");
-  if (html.classList.contains("navidad") && window.ZK_GORRO) {   // en Navidad la mascota de la intro trae gorro
-    if (ZK_GORRO.saluda != null) saluda.src = "assets/navidad/saluda-gorro.webp";
-    if (ZK_GORRO.salta != null) salta.src = "assets/navidad/salta-gorro.webp";
-  }
+  var gorro = html.classList.contains("navidad") && window.ZK_GORRO;   // en Navidad la mascota de la intro trae gorro
+  saluda.src = gorro && ZK_GORRO.saluda != null ? "assets/navidad/saluda-gorro.webp" : "assets/v6/mascota/saluda-900.webp";
+  salta.src = gorro && ZK_GORRO.salta != null ? "assets/navidad/salta-gorro.webp" : "assets/v6/mascota/salta-900.webp";
   function muestra() { saluda.classList.add("ve"); }
   if (saluda.complete && saluda.naturalWidth) muestra(); else { saluda.addEventListener("load", muestra); saluda.addEventListener("error", muestra); }
   var total = 0, listos = 0, abierta = false, meta = 0, vista = 0;
@@ -699,7 +714,7 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
     }, Math.max(150, MIN - (Date.now() - t0)));
   }
   document.addEventListener("DOMContentLoaded", function () {
-    [].slice.call(document.querySelectorAll(".fondo img, #mascota img")).forEach(espera);
+    [].slice.call(document.querySelectorAll(".fondo figure.on img, #mascota img.on")).forEach(espera);
     if (document.fonts && document.fonts.ready) { total++; document.fonts.ready.then(uno, uno); }
     objetivo(); if (listos >= total) abre();
   });
@@ -712,12 +727,12 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
 <!-- Fondo: una escena de la torre por sección -->
 <div class="fondo" aria-hidden="true">
   <figure data-fondo="lejana" class="on"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/lejana-movil.webp"><img src="assets/v6/torre/lejana-2560.webp" srcset="assets/v6/torre/lejana-1600.webp 1600w, assets/v6/torre/lejana-2560.webp 2560w, assets/v6/torre/lejana-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
-  <figure data-fondo="acerca"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/acerca-movil.webp"><img src="assets/v6/torre/acerca-2560.webp" srcset="assets/v6/torre/acerca-1600.webp 1600w, assets/v6/torre/acerca-2560.webp 2560w, assets/v6/torre/acerca-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
-  <figure data-fondo="calle"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/calle-movil.webp"><img src="assets/v6/torre/calle-2560.webp" srcset="assets/v6/torre/calle-1600.webp 1600w, assets/v6/torre/calle-2560.webp 2560w, assets/v6/torre/calle-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
-  <figure data-fondo="oficina"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/oficina-movil.webp"><img src="assets/v6/torre/oficina-2560.webp" srcset="assets/v6/torre/oficina-1600.webp 1600w, assets/v6/torre/oficina-2560.webp 2560w, assets/v6/torre/oficina-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
-  <figure data-fondo="elevador"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/elevador-movil.webp"><img src="assets/v6/torre/elevador-2560.webp" srcset="assets/v6/torre/elevador-1600.webp 1600w, assets/v6/torre/elevador-2560.webp 2560w, assets/v6/torre/elevador-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
-  <figure data-fondo="azotea"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/azotea-movil.webp"><img src="assets/v6/torre/azotea-2560.webp" srcset="assets/v6/torre/azotea-1600.webp 1600w, assets/v6/torre/azotea-2560.webp 2560w, assets/v6/torre/azotea-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
-  <figure data-fondo="ciudad"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/v6/torre/ciudad-movil.webp"><img src="assets/v6/torre/ciudad-2560.webp" srcset="assets/v6/torre/ciudad-1600.webp 1600w, assets/v6/torre/ciudad-2560.webp 2560w, assets/v6/torre/ciudad-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
+  <figure data-fondo="acerca"><picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/v6/torre/acerca-movil.webp"><img data-src="assets/v6/torre/acerca-2560.webp" data-srcset="assets/v6/torre/acerca-1600.webp 1600w, assets/v6/torre/acerca-2560.webp 2560w, assets/v6/torre/acerca-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
+  <figure data-fondo="calle"><picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/v6/torre/calle-movil.webp"><img data-src="assets/v6/torre/calle-2560.webp" data-srcset="assets/v6/torre/calle-1600.webp 1600w, assets/v6/torre/calle-2560.webp 2560w, assets/v6/torre/calle-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
+  <figure data-fondo="oficina"><picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/v6/torre/oficina-movil.webp"><img data-src="assets/v6/torre/oficina-2560.webp" data-srcset="assets/v6/torre/oficina-1600.webp 1600w, assets/v6/torre/oficina-2560.webp 2560w, assets/v6/torre/oficina-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
+  <figure data-fondo="elevador"><picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/v6/torre/elevador-movil.webp"><img data-src="assets/v6/torre/elevador-2560.webp" data-srcset="assets/v6/torre/elevador-1600.webp 1600w, assets/v6/torre/elevador-2560.webp 2560w, assets/v6/torre/elevador-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
+  <figure data-fondo="azotea"><picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/v6/torre/azotea-movil.webp"><img data-src="assets/v6/torre/azotea-2560.webp" data-srcset="assets/v6/torre/azotea-1600.webp 1600w, assets/v6/torre/azotea-2560.webp 2560w, assets/v6/torre/azotea-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
+  <figure data-fondo="ciudad"><picture><source media="(max-aspect-ratio: 1/1)" data-srcset="assets/v6/torre/ciudad-movil.webp"><img data-src="assets/v6/torre/ciudad-2560.webp" data-srcset="assets/v6/torre/ciudad-1600.webp 1600w, assets/v6/torre/ciudad-2560.webp 2560w, assets/v6/torre/ciudad-3840.webp 3840w" sizes="100vw" alt="" decoding="async"></picture></figure>
 </div>
 
 <header class="header">
@@ -758,12 +773,12 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
 <!-- La mascota: cambia de pose y de lugar en cada escena -->
 <div class="mascota" id="mascota"><button class="mascota__in" type="button" aria-label="Tocar a la mascota de ZOLKO"><span class="mascota__juego">
   <img data-pose="saluda" class="on" src="assets/v6/mascota/saluda-900.webp" alt="" width="900" height="853">
-  <img data-pose="arriba" src="assets/v6/mascota/arriba-900.webp" alt="" width="837" height="900">
-  <img data-pose="piensa" src="assets/v6/mascota/piensa-900.webp" alt="" width="757" height="900">
-  <img data-pose="senala" src="assets/v6/mascota/senala-900.webp" alt="" width="900" height="764">
-  <img data-pose="celebra" src="assets/v6/mascota/celebra-900.webp?v=2" alt="" width="535" height="900">
-  <img data-pose="salta" src="assets/v6/mascota/salta-900.webp" alt="" width="900" height="736">
-  <img data-pose="abajo" src="assets/v6/mascota/abajo-900.webp" alt="" width="817" height="900">
+  <img data-pose="arriba" data-src="assets/v6/mascota/arriba-900.webp" alt="" width="837" height="900">
+  <img data-pose="piensa" data-src="assets/v6/mascota/piensa-900.webp" alt="" width="757" height="900">
+  <img data-pose="senala" data-src="assets/v6/mascota/senala-900.webp" alt="" width="900" height="764">
+  <img data-pose="celebra" data-src="assets/v6/mascota/celebra-900.webp?v=2" alt="" width="535" height="900">
+  <img data-pose="salta" data-src="assets/v6/mascota/salta-900.webp" alt="" width="900" height="736">
+  <img data-pose="abajo" data-src="assets/v6/mascota/abajo-900.webp" alt="" width="817" height="900">
 </span><span class="mascota__toca" aria-hidden="true">¡Tócame!</span><span class="chispas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button></div>
 
 <!-- Visor: la demo se abre aquí, encima de la torre, dentro de un celular o una tableta -->

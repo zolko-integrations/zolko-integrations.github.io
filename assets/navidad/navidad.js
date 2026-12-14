@@ -67,7 +67,9 @@
       var extra = GORRO[img.dataset.pose]; if (extra == null) return;
       var w = +img.getAttribute("width"), h = +img.getAttribute("height");
       if (w && h) img.setAttribute("height", Math.round(h + w * extra / 100));   // misma proporción antes de que cargue: no brinca
-      img.src = base + img.dataset.pose + "-gorro.webp"; img.style.marginTop = "-" + extra + "%";
+      var url = base + img.dataset.pose + "-gorro.webp";
+      if (img.hasAttribute("data-src")) img.setAttribute("data-src", url); else img.src = url;   // si la pose se carga después, se le cambia el destino sin pedirla ya
+      img.style.marginTop = "-" + extra + "%";
     });
   }
 
