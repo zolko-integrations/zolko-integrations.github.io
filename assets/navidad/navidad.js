@@ -15,7 +15,7 @@
   function nieve() {
     if (quieto) return;
     var c = document.createElement("div"); c.className = "nieve"; c.setAttribute("aria-hidden", "true");
-    var n = innerWidth < 700 ? 26 : 48;
+    var n = innerWidth < 700 ? 12 : 24;
     for (var k = 0; k < n; k++) {
       var r = Math.random(), cae = 9 + (1 - r) * 11, lado = 3 + Math.random() * 3, t = (1.8 + r * 3.4).toFixed(1) + "px";
       var i = document.createElement("i"), b = document.createElement("b");
