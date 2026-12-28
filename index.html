@@ -166,8 +166,6 @@ h1 em, h2 em { font-style: italic; color: var(--violeta-luz); }
 .frase { margin: 22px 0 30px; font-size: clamp(1.06rem, 1.6vw, 1.28rem); line-height: 1.55; color: var(--lavanda); max-width: 30em; }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .firma { margin: 34px 0 0; font-size: .78rem; letter-spacing: .14em; color: rgba(255,255,255,.55); }
-.firma a { display: inline-block; margin-top: 4px; padding: 6px 12px; border-radius: 8px; color: rgba(255,255,255,.7); text-decoration: none; letter-spacing: .06em; font-size: .85rem; }
-.firma a:hover, .firma a:focus-visible { color: #fff; background: rgba(255,255,255,.1); }
 .bajar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--lavanda); text-decoration: none; font-weight: 600; }
 .bajar span { display: inline-block; animation: baja 2.4s var(--suave) infinite; }
 @keyframes baja { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
@@ -705,11 +703,11 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
 .t3-cara--a { transform: translateZ(calc(var(--d) / 2)); }
 .t3-cara--b { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
 .t3-pantalla { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--r) * .82); background: #000; }
-.t3-pantalla img, .t3-pantalla video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.t3-pantalla img, .t3-pantalla video { position: absolute; left: 0; top: 6.2%; width: 100%; height: 93.8%; object-fit: cover; object-position: top; }
 .t3-pantalla video { opacity: 0; transition: opacity .2s linear; }
 .t3-pantalla video.vivo { opacity: 1; }
 .t3-cara:not(.frente) video { visibility: hidden; }
-.t3-pantalla::before { content: ""; position: absolute; z-index: 2; top: 2.4%; left: 50%; width: 30%; height: 3.4%; transform: translateX(-50%); border-radius: 999px; background: #000; }
+.t3-pantalla::before { content: ""; position: absolute; z-index: 3; top: 1.4%; left: 50%; width: 30%; height: 3.4%; transform: translateX(-50%); border-radius: 999px; background: #000; }
 .t3-pantalla::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .12) 47%, transparent 56%) 0 0 / 260% 100%; background-position: var(--brillo, 50%) 0; }
 .t3-canto { position: absolute; background: linear-gradient(90deg, #1b1926, #6c6585 45%, #2a2738); }
@@ -720,6 +718,26 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
 .t3-canto--s { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 1px)); }
 .t3-canto--f { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 1px)); }
 
+/* Acabado real: barra de estado, botones laterales, sombra en el piso y marco de escaneo (todo CSS, sin costo al deslizar) */
+.t3-estado { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 6.2%; display: flex; align-items: center; justify-content: space-between; padding: 0 8% 0 11%;
+  color: #fff; font: 600 calc(var(--w) * .056)/1 var(--f-texto); }
+.t3-estado svg { width: 21%; height: auto; }
+.t3-cara::before, .t3-cara::after { content: ""; position: absolute; width: calc(var(--w) * .016); border-radius: 2px; background: linear-gradient(90deg, #6c6585, #2a2738); }
+.t3-cara::before { left: calc(var(--w) * -.014); top: 17%; height: 4%; box-shadow: 0 calc(var(--h) * .07) 0 #4d4864, 0 calc(var(--h) * .135) 0 #4d4864; }
+.t3-cara::after { right: calc(var(--w) * -.014); top: 25%; height: 10%; }
+.t3-sombra { position: absolute; left: 50%; top: 50%; width: calc(var(--tw, 200px) * 1.6); height: calc(var(--tw, 200px) * .3); margin: calc(var(--tw, 200px) * .98) 0 0 calc(var(--tw, 200px) * -.8);
+  border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), rgba(124, 92, 255, .28) 55%, transparent); }
+.t3-marco { --c: rgba(37, 211, 102, .75); --l: 16px; position: absolute; left: 50%; top: 50%; width: calc(var(--tw, 200px) * 1.24); height: calc(var(--tw, 200px) * 2.3);
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 0 0 / 1.5px var(--l),
+              linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 100% 0 / 1.5px var(--l),
+              linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 0 100% / 1.5px var(--l),
+              linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 100% 100% / 1.5px var(--l); background-repeat: no-repeat; }
+.t3-marco b { display: none; position: absolute; left: 0; bottom: calc(100% + 8px); font: 700 .66rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(244, 244, 247, .7); white-space: nowrap; }
+.t3-marco b::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 8px var(--verde); vertical-align: 1px; animation: t3-late 1.6s ease-in-out infinite; }
+@keyframes t3-late { 50% { opacity: .25; } }
+@media (min-width: 900px) { .t3-marco b { display: block; } .t3-marco { --l: 22px; } }
+@media (max-width: 899px) { .t3-marco { height: calc(var(--tw, 200px) * 2.24); } }
 .t3-mando { position: relative; z-index: 3; display: grid; gap: 12px; justify-items: center; }
 .t3-botones { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .t3-seg { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
@@ -736,7 +754,7 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
   .t3-mando { grid-column: 1; grid-row: 2; justify-items: start; padding-bottom: 34px; }
   .t3-botones { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .t3-flota, .t3-plataforma i { animation: none !important; } .t3-cambia { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .t3-flota, .t3-plataforma i, .t3-marco b::before { animation: none !important; } .t3-cambia { transition: none; } }
 </style>
 </head>
 <body>
@@ -919,11 +937,13 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
       </div>
       <div class="t3-equipo" id="t3Equipo">
         <div class="t3-haz" aria-hidden="true"></div>
+        <div class="t3-sombra" aria-hidden="true"></div>
+        <div class="t3-marco" aria-hidden="true"><b>Toca para probar</b></div>
         <div class="t3-plataforma" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="t3-rig" id="t3Rig"><div class="t3-flota">
           <div class="t3-tel" id="t3Tel" role="button" tabindex="0" aria-label="Abrir la demo de este piso">
-            <div class="t3-cara t3-cara--a frente"><div class="t3-pantalla"><img src="assets/v7/web.webp" alt="" width="270" height="584" decoding="async"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div>
-            <div class="t3-cara t3-cara--b"><div class="t3-pantalla"><img alt="" width="270" height="584" decoding="async"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div>
+            <div class="t3-cara t3-cara--a frente"><div class="t3-pantalla"><span class="t3-estado" aria-hidden="true"><b>9:41</b><svg viewBox="0 0 70 12" fill="#fff"><rect x="0" y="8" width="3.2" height="4" rx=".8"/><rect x="4.6" y="6" width="3.2" height="6" rx=".8"/><rect x="9.2" y="3.5" width="3.2" height="8.5" rx=".8"/><rect x="13.8" y="1" width="3.2" height="11" rx=".8"/><path d="M30 11.6l2.1-2.4a3 3 0 0 0-4.2 0zM25.6 7l1.3 1.4a4.5 4.5 0 0 1 6.2 0L34.4 7a6.4 6.4 0 0 0-8.8 0zM23.2 4.4l1.3 1.4a8 8 0 0 1 11 0l1.3-1.4a10 10 0 0 0-13.6 0z"/><rect x="43" y="1.5" width="22" height="9.5" rx="2.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="45" y="3.5" width="16" height="5.5" rx="1.4"/><path d="M66.4 4.6v3.4a1.8 1.8 0 0 0 0-3.4z" fill-opacity=".45"/></svg></span><img src="assets/v7/web.webp" alt="" width="270" height="584" decoding="async"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div>
+            <div class="t3-cara t3-cara--b"><div class="t3-pantalla"><span class="t3-estado" aria-hidden="true"><b>9:41</b><svg viewBox="0 0 70 12" fill="#fff"><rect x="0" y="8" width="3.2" height="4" rx=".8"/><rect x="4.6" y="6" width="3.2" height="6" rx=".8"/><rect x="9.2" y="3.5" width="3.2" height="8.5" rx=".8"/><rect x="13.8" y="1" width="3.2" height="11" rx=".8"/><path d="M30 11.6l2.1-2.4a3 3 0 0 0-4.2 0zM25.6 7l1.3 1.4a4.5 4.5 0 0 1 6.2 0L34.4 7a6.4 6.4 0 0 0-8.8 0zM23.2 4.4l1.3 1.4a8 8 0 0 1 11 0l1.3-1.4a10 10 0 0 0-13.6 0z"/><rect x="43" y="1.5" width="22" height="9.5" rx="2.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="45" y="3.5" width="16" height="5.5" rx="1.4"/><path d="M66.4 4.6v3.4a1.8 1.8 0 0 0 0-3.4z" fill-opacity=".45"/></svg></span><img alt="" width="270" height="584" decoding="async"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div>
             <i class="t3-canto t3-canto--d"></i><i class="t3-canto t3-canto--i"></i><i class="t3-canto t3-canto--s"></i><i class="t3-canto t3-canto--f"></i>
           </div>
         </div></div>
@@ -1020,7 +1040,7 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
       <h2 id="t-cierre" class="aparece">¿Subimos <em>tu negocio?</em></h2>
       <p class="frase aparece">La inversión la vemos juntos en tu diagnóstico. Con la radiografía de tu negocio calculamos el retorno de inversión que puedes esperar. Mándale a Ricardo la palabra DIAGNÓSTICO.</p>
       <div class="acciones aparece"><a class="btn btn--verde" data-apunta href="https://wa.me/523343230958?text=DIAGN%C3%93STICO" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>Escribir DIAGNÓSTICO</a></div>
-      <p class="firma aparece">ZOLKO INTEGRATIONS<br><a href="https://checadorzolko.com/acceso/">Acceso</a></p>
+      <p class="firma aparece">ZOLKO INTEGRATIONS</p>
     </div></div>
   </section>
 </main>
@@ -1385,7 +1405,7 @@ html.con-visor .mascota, html.con-visor .riel, html.con-visor .desliza { visibil
     anclas.forEach(function (a, k) { a.style.top = Math.round(Math.min(k + .1, N - 1) / (N - 1) * total) + "px"; });
     var caja = equipo.getBoundingClientRect(), compu = innerWidth >= 900;
     var w = Math.round(Math.min(caja.height * (compu ? .72 : .92) / 2.16, innerWidth * (compu ? .3 : .64), 300));
-    tel.style.setProperty("--w", Math.max(120, w) + "px");
+    tel.style.setProperty("--w", Math.max(120, w) + "px"); equipo.style.setProperty("--tw", Math.max(120, w) + "px");
   }
 
   var meta = 0, vista = 0, raf = 0, enVista = false, ultimoK = -1, mostrado = 0, quietoT = null, frente = 0;
